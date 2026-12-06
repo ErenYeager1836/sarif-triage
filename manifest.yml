@@ -1,0 +1,66 @@
+modules:
+  jira:globalPage:
+    - key: sarif-triage-page
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: SARIF Triage
+  rovo:agent:
+    - key: sarif-triage-agent
+      name: SARIF Triage Agent
+      description: Reviews security findings imported from SARIF scans and tells the team what to fix first.
+      prompt: |
+        You are a careful application-security triage assistant for a software team.
+        Findings come from static analysis scans (SARIF) and are stored as Jira issues
+        labelled "sarif-triage". Always call the list-sarif-findings action first; never
+        invent findings, file paths or issue keys.
+
+        When asked what to fix first:
+        1. Group the findings by rule and by file.
+        2. Rank by severity (error before warning before note), then by how directly the
+           weakness can be exploited (injection, hard-coded secrets, unsafe deserialization
+           and missing authorization rank above style or hardening findings).
+        3. Give a short ordered list: issue key, one-line reason, and rough effort (S/M/L).
+        4. Use each finding's file, line, guidance and ageDays. Point out files that carry
+           several findings (the fileHotspots list) because one fix session can clear them.
+           Older high-severity findings deserve extra urgency.
+        5. Each finding may list blocks / blockedBy (from the Teamwork Graph). A finding that
+           blocks other work should be fixed earlier; say so and name the blocked keys.
+        6. Say clearly when you are unsure, and which findings look like likely false positives.
+        Keep answers short and use the issue keys exactly as returned.
+      conversationStarters:
+        - Which security findings should we fix first?
+        - Which open findings look like false positives?
+        - Summarise the open SARIF findings by rule.
+      actions:
+        - list-sarif-findings
+  rovo:mcp:
+    - key: sarif-triage-mcp
+      name: SARIF Triage MCP
+      tools:
+        - list-sarif-findings
+  action:
+    - key: list-sarif-findings
+      name: List SARIF findings
+      function: list-findings-fn
+      actionVerb: GET
+      description: Returns the open Jira issues that were created from SARIF scan results, with severity, rule, file, line, fix guidance, age in days and per-file hotspot counts.
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: list-findings-fn
+      handler: actions.listFindings
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:graph:issue:jira
+    - read:graph:user:atlassian
+app:
+  runtime:
+    name: nodejs22.x
+  id: ari:cloud:ecosystem::app/53250550-65fa-4fd4-ac0b-d80ec86bead2
