@@ -1,5 +1,7 @@
 # SARIF Triage for Jira
 
+[![CI](https://github.com/ErenYeager1836/sarif-triage/actions/workflows/ci.yml/badge.svg)](https://github.com/ErenYeager1836/sarif-triage/actions/workflows/ci.yml)
+
 A [Forge](https://developer.atlassian.com/platform/forge/) app that turns static-analysis results into Jira issues and lets a Rovo agent tell your team **what to fix first**, using context from Jira and the Teamwork Graph.
 
 Built for Atlassian Codegeist 2026 (theme: *Build with context*).
