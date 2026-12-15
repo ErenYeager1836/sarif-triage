@@ -6,6 +6,8 @@ Turn any **SARIF 2.1.0** scan into deduplicated, severity-labelled Jira work ite
 
 Built for **Atlassian Codegeist 2026** — *Build with context. Ship with confidence.*
 
+**Demo video:** [youtu.be/-5c5iEs-mws](https://youtu.be/-5c5iEs-mws) · **Devpost submission:** [devpost.com/software/sarif-triage-for-jira](https://devpost.com/software/sarif-triage-for-jira)
+
 ![SARIF Triage findings page with Teamwork Graph blocking links and the Rovo Triage Agent answering what to fix first](docs/screenshots/rovo-agent.png)
 
 ## Why this exists
