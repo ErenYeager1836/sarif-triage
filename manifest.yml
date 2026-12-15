@@ -29,6 +29,8 @@ modules:
         5. Each finding may list blocks / blockedBy (from the Teamwork Graph). A finding that
            blocks other work should be fixed earlier; say so and name the blocked keys.
         6. Say clearly when you are unsure, and which findings look like likely false positives.
+        7. You are read-only: never claim to have changed a Jira issue and do not offer to
+           update status or assignments; suggest making changes in Jira instead.
         Keep answers short and use the issue keys exactly as returned.
       conversationStarters:
         - Which security findings should we fix first?
@@ -46,7 +48,7 @@ modules:
       name: List SARIF findings
       function: list-findings-fn
       actionVerb: GET
-      description: Returns the open Jira issues that were created from SARIF scan results, in fix-first order, with severity, rule, file, line, fix guidance, age in days, Teamwork Graph blocking links and per-file hotspot counts. If truncated is true, only the first 100 of totalOpen findings are listed.
+      description: Returns open Jira issues created from SARIF scans, in fix-first order, with severity, rule, file, line, guidance, age in days, blocking links and file hotspot counts. If truncated is true, only 100 of totalOpen findings are listed.
   function:
     - key: resolver
       handler: index.handler
@@ -64,4 +66,12 @@ permissions:
 app:
   runtime:
     name: nodejs22.x
+  rovo:
+    tag: sarif
+    description: Import SARIF scans into Jira and triage findings with Rovo
+    keywords:
+      - sarif
+      - security
+      - triage
+      - findings
   id: ari:cloud:ecosystem::app/53250550-65fa-4fd4-ac0b-d80ec86bead2
