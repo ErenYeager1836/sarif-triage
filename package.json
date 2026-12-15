@@ -1,21 +1,26 @@
 {
-  "name": "jira-global-page-ui-kit",
-  "version": "1.1.54-next.4",
-  "main": "index.js",
+  "name": "sarif-triage",
+  "version": "1.1.0",
   "license": "MIT",
   "private": true,
   "scripts": {
-    "lint": "eslint src/**/*"
+    "lint": "eslint --ext .js,.jsx,.mjs src test",
+    "test": "node --test",
+    "coverage": "node --test --experimental-test-coverage --test-coverage-include=src/**/*.js --test-coverage-exclude=src/frontend/** --test-coverage-exclude=src/jira.js --test-coverage-exclude=src/graph.js --test-coverage-exclude=src/index.js --test-coverage-exclude=src/actions.js --test-coverage-lines=90"
   },
   "devDependencies": {
     "eslint": "^8.56.0",
     "eslint-plugin-react-hooks": "^4.6.0"
   },
   "dependencies": {
-    "@forge/api": "^8.5.1",
-    "@forge/bridge": "^7.4.0-next.4",
-    "@forge/react": "^12.6.0-next.2",
+    "@forge/api": "^8.6.0",
+    "@forge/bridge": "^7.5.0",
+    "@forge/react": "^12.6.1",
     "@forge/resolver": "^2.0.2",
     "react": "^18.2.0"
+  },
+  "description": "Forge app: import SARIF scans into Jira and triage them with a Rovo agent",
+  "engines": {
+    "node": ">=22"
   }
 }

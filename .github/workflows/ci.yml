@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   lint-and-test:
     runs-on: ubuntu-latest
@@ -16,4 +19,10 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - run: npm run lint
-      - run: node --test
+      - name: Tests with coverage gate (pure modules, 90% lines)
+        run: npm run coverage
+      - name: Bundle check (resolver, action, UI)
+        run: |
+          for entry in src/index.js src/actions.js src/frontend/index.jsx; do
+            npx --yes esbuild@0.24 "$entry" --bundle --platform=node --log-level=warning --outfile=/dev/null
+          done

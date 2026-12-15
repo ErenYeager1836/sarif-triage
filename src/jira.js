@@ -1,7 +1,9 @@
 import api, { route } from '@forge/api';
+import { fingerprintQueries, openFindingsQuery } from './jql.js';
+
+export { PROJECT_KEY_RE } from './jql.js';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json', Accept: 'application/json' };
-export const PROJECT_KEY_RE = /^[A-Za-z][A-Za-z0-9_]{1,19}$/;
 
 async function check(res, what) {
   if (!res.ok) throw new Error(`${what} failed (${res.status}): ${(await res.text()).slice(0, 300)}`);
@@ -39,20 +41,24 @@ export async function bulkCreate(issueUpdates) {
   return { issues: data.issues ?? [], errors: data.errors ?? [] };
 }
 
-export async function existingFingerprints(projectKey) {
-  const issues = await searchIssues(`project = "${projectKey}" AND labels = "sarif-triage"`, ['labels'], 2000);
+/**
+ * Which of the given fingerprints already exist as issues in the project, in
+ * any status. Closed findings count too: a finding someone resolved as a false
+ * positive must not come back on the next import.
+ */
+export async function existingFingerprints(projectKey, fingerprints) {
   const set = new Set();
-  for (const i of issues) {
-    for (const l of i.fields?.labels ?? []) if (l.startsWith('sarif-fp-')) set.add(l.slice(9));
+  for (const jql of fingerprintQueries(projectKey, fingerprints)) {
+    // One page per query is enough: each query asks for at most 100 labels,
+    // and an issue has one fingerprint label (more only if duplicated by hand).
+    const issues = await searchIssues(jql, ['labels'], 1000);
+    for (const i of issues) {
+      for (const l of i.fields?.labels ?? []) if (l.startsWith('sarif-fp-')) set.add(l.slice(9));
+    }
   }
   return set;
 }
 
 export async function listOpenFindings(projectKey) {
-  const scope = projectKey ? `project = "${projectKey}" AND ` : '';
-  return searchIssues(
-    `${scope}labels = "sarif-triage" AND statusCategory != Done ORDER BY created DESC`,
-    ['summary', 'status', 'labels', 'description', 'created'],
-    200,
-  );
+  return searchIssues(openFindingsQuery(projectKey), ['summary', 'status', 'labels', 'description', 'created'], 200);
 }

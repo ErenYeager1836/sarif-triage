@@ -1,6 +1,7 @@
-import { severityFromLabels, ruleFromLabels } from './sarif';
+import { severityFromLabels, ruleFromLabels } from './sarif.js';
 
-export const SEVERITY_ORDER = { HIGH: 0, MEDIUM: 1, LOW: 2, INFO: 3, UNKNOWN: 4 };
+export const SEVERITY_ORDER = { CRITICAL: 0, HIGH: 1, MEDIUM: 2, LOW: 3, INFO: 4, UNKNOWN: 5 };
+const rank = (s) => SEVERITY_ORDER[s] ?? SEVERITY_ORDER.UNKNOWN;
 
 // Flatten an Atlassian Document Format description into plain text lines.
 function adfLines(node, out = []) {
@@ -24,6 +25,7 @@ export function toFinding(issue, pairs = [], now = Date.now()) {
   const lines = adfLines(issue.fields.description);
   const location = field(lines, 'Location');
   const m = location.match(/^(.*?)(?::(\d+))?$/);
+  const created = Date.parse(issue.fields.created);
   return {
     key: issue.key,
     summary: issue.fields.summary,
@@ -35,8 +37,28 @@ export function toFinding(issue, pairs = [], now = Date.now()) {
     guidance: field(lines, 'Guidance'),
     blocks: pairs.filter((p) => p.blocker === issue.key).map((p) => p.blocked),
     blockedBy: pairs.filter((p) => p.blocked === issue.key).map((p) => p.blocker),
-    ageDays: Math.max(0, Math.floor((now - Date.parse(issue.fields.created)) / 86400000)) || 0,
+    ageDays: Number.isFinite(created) ? Math.max(0, Math.floor((now - created) / 86400000)) : 0,
   };
 }
 
-export const bySeverity = (a, b) => (SEVERITY_ORDER[a.severity] ?? 4) - (SEVERITY_ORDER[b.severity] ?? 4);
+export const bySeverity = (a, b) => rank(a.severity) - rank(b.severity);
+
+/**
+ * Fix-first order: severity, then findings that block other work, then the
+ * oldest, then issue key so the order is deterministic.
+ */
+export const byPriority = (a, b) =>
+  bySeverity(a, b) ||
+  (b.blocks?.length ?? 0) - (a.blocks?.length ?? 0) ||
+  (b.ageDays ?? 0) - (a.ageDays ?? 0) ||
+  String(a.key).localeCompare(String(b.key), 'en', { numeric: true });
+
+/** Files with more than one finding, most findings first. */
+export function fileHotspots(findings) {
+  const perFile = new Map();
+  for (const f of findings) perFile.set(f.file, (perFile.get(f.file) ?? 0) + 1);
+  return [...perFile.entries()]
+    .filter(([, n]) => n > 1)
+    .map(([file, n]) => ({ file, findings: n }))
+    .sort((a, b) => b.findings - a.findings || a.file.localeCompare(b.file));
+}
