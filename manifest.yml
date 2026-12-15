@@ -18,7 +18,8 @@ modules:
 
         When asked what to fix first:
         1. Group the findings by rule and by file.
-        2. Rank by severity (error before warning before note), then by how directly the
+        2. Rank by severity (CRITICAL, HIGH, MEDIUM, LOW, INFO; the list is already in that
+           order, with blocking and older findings first within a severity), then by how directly the
            weakness can be exploited (injection, hard-coded secrets, unsafe deserialization
            and missing authorization rank above style or hardening findings).
         3. Give a short ordered list: issue key, one-line reason, and rough effort (S/M/L).
@@ -45,7 +46,7 @@ modules:
       name: List SARIF findings
       function: list-findings-fn
       actionVerb: GET
-      description: Returns the open Jira issues that were created from SARIF scan results, with severity, rule, file, line, fix guidance, age in days and per-file hotspot counts.
+      description: Returns the open Jira issues that were created from SARIF scan results, in fix-first order, with severity, rule, file, line, fix guidance, age in days, Teamwork Graph blocking links and per-file hotspot counts. If truncated is true, only the first 100 of totalOpen findings are listed.
   function:
     - key: resolver
       handler: index.handler

@@ -7,8 +7,8 @@ A [Forge](https://developer.atlassian.com/platform/forge/) app that turns static
 Built for Atlassian Codegeist 2026 (theme: *Build with context*).
 
 ## What it does
-1. **Import**: paste a SARIF 2.1.0 file (for example, output from tools such as Semgrep or CodeQL). Each finding becomes a Jira issue with severity, rule, file and line, and fix guidance.
-2. **Deduplicate**: re-importing the same scan creates nothing new. Fingerprints survive line-number shifts, so only genuinely new findings become issues.
+1. **Import**: paste a SARIF 2.1.0 file (for example, output from Semgrep, CodeQL or [ast-guard](https://github.com/ErenYeager1836/ast-guard)). Each finding becomes a Jira issue with severity, rule, file and line, and fix guidance. The parser handles what real scanners emit: rules shipped in tool extensions (CodeQL), `security-severity` scores, templated messages, artifact indexes, passing and baseline-absent results, and rejected suppressions.
+2. **Deduplicate**: re-importing the same scan creates nothing new, in any project size. Scanner fingerprints (for example CodeQL's `primaryLocationLineHash`) are used when present, so findings survive line shifts and message rewording; closed issues are never recreated.
 3. **Triage with a Rovo agent**: the *SARIF Triage Agent* reads your open findings and ranks them by severity and exploitability, groups them by file, and flags likely false positives.
 4. **Context from the Teamwork Graph**: the app queries the graph for relationships between findings (for example, "DESIGN-8 blocks DESIGN-10"), and the agent factors that into the order.
 5. **MCP tool**: the findings action is exposed through a `rovo:mcp` module, so other agents in Rovo Studio can reuse it.
@@ -35,7 +35,9 @@ npm install
 forge deploy
 forge install
 ```
-Tests: `node --test test/`
+Tests: `npm test` (unit tests for the parser, dedup queries and ordering; `npm run coverage` enforces 90% line coverage on the pure modules).
+
+How parsing, fingerprints and deduplication work, and what is deliberately left out: [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Notes
 - The Teamwork Graph query is a persisted Cypher query registered for the app; if the graph is unavailable the app and agent still work without relationship context.

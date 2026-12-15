@@ -6,7 +6,7 @@ import ForgeReconciler, {
 import { invoke } from '@forge/bridge';
 import { SAMPLE_SARIF } from './sample';
 
-const SEV_APPEARANCE = { HIGH: 'removed', MEDIUM: 'moved', LOW: 'inprogress' };
+const SEV_APPEARANCE = { CRITICAL: 'removed', HIGH: 'removed', MEDIUM: 'moved', LOW: 'inprogress' };
 const STATUS_APPEARANCE = { 'In Progress': 'inprogress', Done: 'success' };
 
 const head = {
@@ -101,9 +101,11 @@ const App = () => {
       )}
 
       {result && (
-        <SectionMessage appearance={result.errors.length ? 'warning' : 'success'} title="Import finished">
+        <SectionMessage appearance={result.failed ? 'warning' : 'success'} title="Import finished">
           <Text>
-            {result.created} created, {result.duplicates} already existed, {result.total} findings in the file.
+            {result.created} created, {result.duplicates} already existed, {result.total} findings in the file
+            {result.skipped ? ` (${result.skipped} suppressed, passing or fixed results ignored)` : ''}.
+            {result.failed ? ` ${result.failed} could not be created.` : ''}
             {result.remaining > 0 ? ` ${result.remaining} more are waiting: click Import again to continue.` : ''}
           </Text>
           {result.errors.map((m, i) => <Text key={i}>{m}</Text>)}
@@ -120,6 +122,7 @@ const App = () => {
           <Stack space="space.200">
             <Inline space="space.100" alignBlock="center">
               <Heading as="h3">Open findings</Heading>
+              {count('CRITICAL') > 0 && <Lozenge appearance="removed" isBold>{count('CRITICAL')} critical</Lozenge>}
               {count('HIGH') > 0 && <Lozenge appearance="removed" isBold>{count('HIGH')} high</Lozenge>}
               {count('MEDIUM') > 0 && <Lozenge appearance="moved" isBold>{count('MEDIUM')} medium</Lozenge>}
               {count('LOW') > 0 && <Lozenge appearance="inprogress" isBold>{count('LOW')} low</Lozenge>}

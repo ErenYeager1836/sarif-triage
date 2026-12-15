@@ -1,5 +1,5 @@
 import api from '@forge/api';
-import { parseBlocking } from './graphParse';
+import { parseBlocking } from './graphParse.js';
 
 // Persisted Cypher query "findings-blocking", registered in the Teamwork Graph
 // Query Builder against this app. $me (the calling user) is supplied by the graph.

@@ -1,18 +1,21 @@
-import { listOpenFindings } from './jira';
-import { blockingPairs } from './graph';
-import { toFinding, bySeverity } from './findings';
+import { listOpenFindings } from './jira.js';
+import { blockingPairs } from './graph.js';
+import { toFinding, byPriority, fileHotspots } from './findings.js';
+
+export const MAX_ACTION_FINDINGS = 100;
 
 // Rovo action: returns the open SARIF-derived issues for the agent to reason over.
 export async function listFindings() {
   const [issues, graph] = await Promise.all([listOpenFindings(), blockingPairs()]);
-  const findings = issues.map((i) => toFinding(i, graph.pairs)).sort(bySeverity).slice(0, 100);
-
-  const perFile = new Map();
-  for (const f of findings) perFile.set(f.file, (perFile.get(f.file) ?? 0) + 1);
-  const fileHotspots = [...perFile.entries()]
-    .filter(([, n]) => n > 1)
-    .map(([file, n]) => ({ file, findings: n }))
-    .sort((a, b) => b.findings - a.findings);
-
-  return { count: findings.length, teamworkGraph: graph.available ? 'connected' : graph.note, fileHotspots, findings };
+  const all = issues.map((i) => toFinding(i, graph.pairs)).sort(byPriority);
+  const findings = all.slice(0, MAX_ACTION_FINDINGS);
+  return {
+    count: findings.length,
+    totalOpen: all.length,
+    truncated: all.length > findings.length,
+    teamworkGraph: graph.available ? 'connected' : graph.note,
+    // Hotspots are counted over every open finding, not only the ones returned.
+    fileHotspots: fileHotspots(all),
+    findings,
+  };
 }

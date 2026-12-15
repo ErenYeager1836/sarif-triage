@@ -1,0 +1,49 @@
+{
+  "version": "2.1.0",
+  "runs": [{
+    "tool": {
+      "driver": { "name": "CodeQL", "semanticVersion": "2.19.0" },
+      "extensions": [{
+        "name": "codeql/python-queries",
+        "rules": [
+          { "id": "py/sql-injection",
+            "shortDescription": { "text": "SQL query built from user-controlled sources" },
+            "help": { "text": "Use parameterized queries." },
+            "defaultConfiguration": { "level": "error" },
+            "properties": { "security-severity": "8.8" } },
+          { "id": "py/code-injection",
+            "shortDescription": { "text": "Code injection" },
+            "messageStrings": { "default": { "text": "This code execution depends on a {0} from {1}." } },
+            "defaultConfiguration": { "level": "error" },
+            "properties": { "security-severity": "9.3" } },
+          { "id": "py/unused-import",
+            "shortDescription": { "text": "Unused import" },
+            "defaultConfiguration": { "level": "note" } }
+        ]
+      }]
+    },
+    "artifacts": [{ "location": { "uri": "app/views.py" } }, { "location": { "uri": "./app/my%20db.py" } }],
+    "results": [
+      { "ruleId": "py/sql-injection", "ruleIndex": 0, "rule": { "id": "py/sql-injection", "index": 0, "toolComponent": { "index": 0 } },
+        "message": { "text": "This SQL query depends on a [user-provided value](1)." },
+        "locations": [{ "physicalLocation": { "artifactLocation": { "uri": "./app/my%20db.py", "index": 1 }, "region": { "startLine": 12 } } }],
+        "partialFingerprints": { "primaryLocationLineHash": "abc123:1" } },
+      { "ruleId": "py/code-injection", "rule": { "id": "py/code-injection", "index": 1, "toolComponent": { "index": 0 } },
+        "message": { "id": "default", "arguments": ["user-provided value", "request.args"] },
+        "locations": [{ "physicalLocation": { "artifactLocation": { "index": 0 }, "region": { "startLine": 40 } } }],
+        "partialFingerprints": { "primaryLocationLineHash": "def456:1" } },
+      { "ruleId": "py/unused-import", "rule": { "id": "py/unused-import", "index": 2, "toolComponent": { "index": 0 } },
+        "message": { "text": "Import of 'os' is not used." },
+        "locations": [{ "physicalLocation": { "artifactLocation": { "uri": "app/views.py" }, "region": { "startLine": 1 } } }] },
+      { "ruleId": "py/sql-injection", "kind": "pass", "message": { "text": "ok" } },
+      { "ruleId": "py/sql-injection", "baselineState": "absent", "message": { "text": "fixed since last scan" },
+        "locations": [{ "physicalLocation": { "artifactLocation": { "uri": "app/old.py" } } }] },
+      { "ruleId": "py/sql-injection", "suppressions": [{ "kind": "external", "status": "rejected" }],
+        "message": { "text": "suppression was rejected" },
+        "locations": [{ "physicalLocation": { "artifactLocation": { "uri": "app/admin.py" }, "region": { "startLine": 3 } } }] },
+      { "ruleId": "py/sql-injection", "suppressions": [{ "kind": "inSource" }],
+        "message": { "text": "accepted suppression" },
+        "locations": [{ "physicalLocation": { "artifactLocation": { "uri": "app/admin.py" }, "region": { "startLine": 9 } } }] }
+    ]
+  }]
+}
